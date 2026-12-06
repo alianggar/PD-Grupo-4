@@ -1,5 +1,6 @@
 module Partida
   ( Partida(..), Entrada(..)
+  , serializarEntrada
   , serializarPartida, parsearPartida
   , parsearEntrada, parsearLeaderboard
   , mejoresPuntuaciones
@@ -25,6 +26,11 @@ data Entrada = Entrada { nombreJugador :: String, puntos :: Int }
 -- Quita los espacios al principio y al final de una cadena.
 trim :: String -> String
 trim = f . f where f = reverse . dropWhile (== ' ')
+
+-- Convierte una entrada en texto "nombre;puntos".
+serializarEntrada :: Entrada -> String
+serializarEntrada (Entrada nom pts) = nom ++ ";" ++ show pts
+
 
 -- Convierte una partida en las líneas de texto de su fichero de guardado.
 serializarPartida :: Partida -> [String]
@@ -66,8 +72,7 @@ parsearLeaderboard lineas = mapM parsearEntrada (filter (not . null . trim) line
 
 -- Devuelve las n mejores entradas, de mayor a menor puntuación.
 mejoresPuntuaciones :: Int -> [Entrada] -> [Entrada]
-mejoresPuntuaciones n entradas =
-  take n (L.sortOn (\e -> Down (puntos e)) entradas)
+mejoresPuntuaciones n entradas = take n (L.sortOn (\e -> Down (puntos e)) entradas)
 
 -- Igual que parsearPartida pero construyendo la partida con <$> y <*> (bonus Applicative).
 parsearPartidaA :: [String] -> Maybe Partida

@@ -1,11 +1,14 @@
 module Tipos
   ( Vector2D, BoundingBox
-  , sumaVectores, escalarVector
-  , Celda(..), Grid
-  , TipoEnemigo(..), EstadoJuego(..)
+  , Grid, Celda(..), TipoEnemigo(..), EstadoJuego(..), Accion(..)
+  , anchoBaldosa, altoBaldosa, yBaseNivel
+  , escalarVector, sumaVectores, dimensionesJugador
   , parsearCelda, parsearGrid, celdaAChar
   , esSolido, esMeta, esEnemigo
   ) where
+
+data Accion = Caminar | SaltarSubiendo | SaltarCayendo | Agachar | Parado
+  deriving (Eq, Ord, Show)
 
 -- Caja de colisión como (x, y, ancho, alto).
 type BoundingBox = (Float, Float, Float, Float)
@@ -31,6 +34,18 @@ data EstadoJuego
   | GameOver
   | NivelCompletado
   deriving (Eq, Show)
+
+-- Ancho en unidades del mundo de cada baldosa del nivel.
+anchoBaldosa :: Float
+anchoBaldosa = 140
+
+-- Alto en unidades del mundo de cada baldosa del nivel.
+altoBaldosa :: Float
+altoBaldosa = 40
+
+-- Coordenada vertical del borde inferior de la última fila del mapa.
+yBaseNivel :: Float
+yBaseNivel = -225
 
 -- Multiplica un vector por un escalar.
 escalarVector :: Float -> Vector2D -> Vector2D
@@ -73,3 +88,11 @@ esMeta _    = False
 esEnemigo :: Celda -> Bool
 esEnemigo (InicioEnemigo _) = True
 esEnemigo _                 = False
+
+-- Devuelve el ancho y alto de la caja de colisión del jugador según su acción.
+dimensionesJugador :: Accion -> Vector2D
+dimensionesJugador Caminar        = (60, 90)
+dimensionesJugador Parado         = (60, 90)
+dimensionesJugador SaltarSubiendo = (40, 90)
+dimensionesJugador SaltarCayendo  = (40, 90)
+dimensionesJugador Agachar        = (40, 90)
